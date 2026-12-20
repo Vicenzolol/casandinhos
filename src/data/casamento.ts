@@ -4,9 +4,12 @@
 export const casamento = {
   noivos: 'Vicenzo & Flaviana',
 
-  // Horário de Brasília (UTC-3). O fim é estimado, só para o convite de calendário.
-  inicio: '2027-04-24T15:00:00-03:00',
-  fim: '2027-04-24T23:00:00-03:00',
+  // Data oficial (AAAA-MM-DD) e horário de Brasília (HH:MM).
+  // Horário vazio aparece como "Horário a confirmar" e o calendário salva o dia inteiro.
+  data: '2027-02-27',
+  horario: '',
+  // Duração estimada da festa, só para o convite de calendário.
+  duracaoHoras: 8,
 
   historia: '',
 
@@ -17,17 +20,38 @@ export const casamento = {
   ],
 
   local: {
-    nome: 'Sítio Casarão',
-    cidade: 'Itapemirim - ES',
+    nome: 'Condomínio Siri na Lata',
+    cidade: 'Marataízes - ES',
     // Se o endereço ficar vazio, o mapa busca por nome + cidade.
-    endereco: 'Gomes, Itapemirim - ES, 29330-000',
-    links: 'https://linktr.ee/sitiocasarao',
-    // Perfil, e não um story: stories expiram em 24 horas.
-    instagram: 'https://www.instagram.com/sitiocasarao.itapemirim/',
+    endereco: 'Timbó, Marataízes - ES, 29345-000',
+    // Links opcionais do local (vazios não aparecem).
+    links: '',
+    instagram: '',
   },
 };
+
+export const temHorario = casamento.horario !== '';
+
+// Com horário: o momento da cerimônia. Sem horário: o começo do dia (meia-noite em Brasília).
+export const inicioCasamento = new Date(`${casamento.data}T${temHorario ? casamento.horario : '00:00'}:00-03:00`);
+export const fimCasamento = new Date(
+  inicioCasamento.getTime() + (temHorario ? casamento.duracaoHoras : 24) * 3600_000,
+);
+
+const [ano, mes, dia] = casamento.data.split('-');
+export const dataCurta = `${dia}.${mes}.${ano}`;         // 27.02.2027
+export const dataEspacada = `${dia} · ${mes} · ${ano}`;  // 27 · 02 · 2027
 
 export function buscaDoLocal() {
   const { nome, cidade, endereco } = casamento.local;
   return endereco ? `${nome} - ${endereco}` : `${nome}, ${cidade}`;
 }
+
+export const eventoCasamento = {
+  titulo: `Casamento ${casamento.noivos}`,
+  descricao: 'Mais informações em https://casandinhos.vercel.app/inicio',
+  local: buscaDoLocal(),
+  inicio: inicioCasamento,
+  fim: fimCasamento,
+  diaInteiro: !temHorario,
+};

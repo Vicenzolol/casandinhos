@@ -1,13 +1,14 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router';
 import { CalendarPlus, ChevronDown, Gift, MapPin, Navigation } from 'lucide-react';
-import { casamento, buscaDoLocal } from '../data/casamento';
+import {
+  casamento, dataEspacada, eventoCasamento, inicioCasamento as inicio, temHorario,
+} from '../data/casamento';
 import { baixarIcs } from '../lib/calendario';
 import { Petalas } from '../components/Petalas';
 import '../styles/Publico.css';
 import '../styles/Convite.css';
 
-const inicio = new Date(casamento.inicio);
 const fuso = 'America/Sao_Paulo';
 
 const diaSemana = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', timeZone: fuso })
@@ -15,11 +16,13 @@ const diaSemana = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', timeZone: 
 const dia = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', timeZone: fuso }).format(inicio);
 const mes = new Intl.DateTimeFormat('pt-BR', { month: 'long', timeZone: fuso }).format(inicio);
 const ano = new Intl.DateTimeFormat('pt-BR', { year: 'numeric', timeZone: fuso }).format(inicio);
-const horario = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: fuso })
-  .format(inicio).replace(':00', 'h');
+const horario = temHorario
+  ? 'às ' + new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: fuso })
+    .format(inicio).replace(':00', 'h')
+  : 'horário a confirmar';
 
 export function Convite() {
-  const busca = encodeURIComponent(buscaDoLocal());
+  const busca = encodeURIComponent(eventoCasamento.local);
 
   useEffect(() => {
     const anterior = document.title;
@@ -40,7 +43,7 @@ export function Convite() {
         <div className="convite-capa-centro">
           <img className="convite-monograma" src="/assets/brand/monograma-dusty.png" alt="V & F" />
           <h1 className="convite-nomes">Vicenzo <span>&amp;</span> Flaviana</h1>
-          <p className="convite-data-curta">24 · 04 · 2027</p>
+          <p className="convite-data-curta">{dataEspacada}</p>
         </div>
 
         <Petalas />
@@ -83,7 +86,7 @@ export function Convite() {
             <strong>{dia}</strong>
             <span className="convite-quando-mes">{ano}</span>
           </span>
-          <span className="convite-quando-lado">às {horario}</span>
+          <span className="convite-quando-lado">{horario}</span>
         </div>
 
         <p className="convite-onde">
@@ -106,13 +109,7 @@ export function Convite() {
             <button
               type="button"
               className="pub-btn pub-btn-secundario"
-              onClick={() => baixarIcs({
-                titulo: `Casamento ${casamento.noivos}`,
-                descricao: 'Mais informações em https://casandinhos.vercel.app/inicio',
-                local: buscaDoLocal(),
-                inicio,
-                fim: new Date(casamento.fim),
-              })}
+              onClick={() => baixarIcs(eventoCasamento)}
             >
               <CalendarPlus size={16} aria-hidden="true" /> Salvar a data
             </button>

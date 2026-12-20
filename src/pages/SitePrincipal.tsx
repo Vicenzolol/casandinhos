@@ -1,30 +1,24 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { CalendarPlus, Clock, ExternalLink, Instagram, MapPin, Navigation } from 'lucide-react';
-import { casamento, buscaDoLocal } from '../data/casamento';
+import {
+  casamento, buscaDoLocal, dataCurta, eventoCasamento as evento,
+  inicioCasamento as inicio, fimCasamento as fim, temHorario,
+} from '../data/casamento';
 import { baixarIcs, linkGoogleAgenda } from '../lib/calendario';
 import '../styles/Publico.css';
 import '../styles/Site.css';
 
-const inicio = new Date(casamento.inicio);
-const fim = new Date(casamento.fim);
 const fuso = 'America/Sao_Paulo';
 
 const dataPorExtenso = new Intl.DateTimeFormat('pt-BR', {
   weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: fuso,
 }).format(inicio).replace(/^./, (c) => c.toUpperCase());
 
-const horario = new Intl.DateTimeFormat('pt-BR', {
-  hour: '2-digit', minute: '2-digit', timeZone: fuso,
-}).format(inicio).replace(':00', 'h');
-
-const evento = {
-  titulo: `Casamento ${casamento.noivos}`,
-  descricao: 'Mais informações em https://casandinhos.vercel.app/inicio',
-  local: buscaDoLocal(),
-  inicio,
-  fim,
-};
+const horario = temHorario
+  ? new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: fuso })
+    .format(inicio).replace(':00', 'h')
+  : 'Horário a confirmar';
 
 function useAgora() {
   const [agora, setAgora] = useState(() => Date.now());
@@ -72,7 +66,7 @@ export function SitePrincipal() {
 
   useEffect(() => {
     const anterior = document.title;
-    document.title = `${casamento.noivos} · 24.04.2027`;
+    document.title = `${casamento.noivos} · ${dataCurta}`;
     return () => { document.title = anterior; };
   }, []);
 
@@ -140,25 +134,33 @@ export function SitePrincipal() {
             <a className="pub-btn pub-btn-secundario" href={`https://waze.com/ul?q=${busca}&navigate=yes`} target="_blank" rel="noreferrer">
               Waze
             </a>
-            <a className="pub-btn pub-btn-secundario" href={casamento.local.links} target="_blank" rel="noreferrer">
-              <ExternalLink size={16} aria-hidden="true" /> Conheça o sítio
-            </a>
-            <a className="pub-btn pub-btn-secundario" href={casamento.local.instagram} target="_blank" rel="noreferrer">
-              <Instagram size={16} aria-hidden="true" /> Instagram
-            </a>
+            {casamento.local.links && (
+              <a className="pub-btn pub-btn-secundario" href={casamento.local.links} target="_blank" rel="noreferrer">
+                <ExternalLink size={16} aria-hidden="true" /> Conheça o local
+              </a>
+            )}
+            {casamento.local.instagram && (
+              <a className="pub-btn pub-btn-secundario" href={casamento.local.instagram} target="_blank" rel="noreferrer">
+                <Instagram size={16} aria-hidden="true" /> Instagram
+              </a>
+            )}
           </div>
         </section>
 
         <section className="site-secao site-presentes">
           <h2>Lista de presentes</h2>
           <p>Se quiser nos presentear, preparamos uma lista com carinho.</p>
-          <Link to="/presentes" className="pub-btn pub-btn-primario">Ver lista de presentes</Link>
+          <p>Prefere presentear em dinheiro? Escolha uma cota e pague por Pix, direto para nós.</p>
+          <div className="site-acoes">
+            <Link to="/presentes" className="pub-btn pub-btn-primario">Ver lista de presentes</Link>
+            <Link to="/cotas" className="pub-btn pub-btn-secundario">Presentear via Pix</Link>
+          </div>
         </section>
       </main>
 
       <footer className="site-rodape">
         <img src="/assets/brand/monograma-dusty.png" alt="" />
-        <p>{casamento.noivos} · 24.04.2027</p>
+        <p>{casamento.noivos} · {dataCurta}</p>
       </footer>
     </div>
   );

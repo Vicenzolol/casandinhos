@@ -6,11 +6,25 @@ interface Evento {
   local: string;
   inicio: Date;
   fim: Date;
+  // Sem horário definido: evento de dia inteiro (inicio/fim à meia-noite de Brasília)
+  diaInteiro?: boolean;
 }
 
 // 2027-04-24T18:00:00.000Z -> 20270424T180000Z
 function formatoUtc(data: Date) {
   return data.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+}
+
+// Dia inteiro: a meia-noite de Brasília é 03:00 UTC, então a data UTC é o próprio dia.
+// 2027-02-27T03:00:00.000Z -> 20270227
+function formatoDia(data: Date) {
+  return data.toISOString().slice(0, 10).replace(/-/g, '');
+}
+
+function datasIcs(evento: Evento) {
+  return evento.diaInteiro
+    ? [`DTSTART;VALUE=DATE:${formatoDia(evento.inicio)}`, `DTEND;VALUE=DATE:${formatoDia(evento.fim)}`]
+    : [`DTSTART:${formatoUtc(evento.inicio)}`, `DTEND:${formatoUtc(evento.fim)}`];
 }
 
 function escaparIcs(texto: string) {
@@ -25,10 +39,9 @@ export function baixarIcs(evento: Evento, nomeArquivo = 'casamento.ics') {
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:casamento-${formatoUtc(evento.inicio)}@casandinhos.vercel.app`,
+    `UID:casamento-${formatoDia(evento.inicio)}@casandinhos.vercel.app`,
     `DTSTAMP:${formatoUtc(new Date())}`,
-    `DTSTART:${formatoUtc(evento.inicio)}`,
-    `DTEND:${formatoUtc(evento.fim)}`,
+    ...datasIcs(evento),
     `SUMMARY:${escaparIcs(evento.titulo)}`,
     `DESCRIPTION:${escaparIcs(evento.descricao)}`,
     `LOCATION:${escaparIcs(evento.local)}`,
@@ -56,7 +69,9 @@ export function linkGoogleAgenda(evento: Evento) {
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: evento.titulo,
-    dates: `${formatoUtc(evento.inicio)}/${formatoUtc(evento.fim)}`,
+    dates: evento.diaInteiro
+      ? `${formatoDia(evento.inicio)}/${formatoDia(evento.fim)}`
+      : `${formatoUtc(evento.inicio)}/${formatoUtc(evento.fim)}`,
     details: evento.descricao,
     location: evento.local,
     ctz: 'America/Sao_Paulo',

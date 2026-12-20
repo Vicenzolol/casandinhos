@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTituloDaAba } from '../hooks/usePaginaInterativa';
 import type { FormEvent, ReactNode } from 'react';
 import { Link, NavLink } from 'react-router';
-import { casamento } from '../data/casamento';
+import { casamento, dataCurta } from '../data/casamento';
 import '../styles/Publico.css';
 import '../styles/Site.css';
 import '../styles/Interativos.css';
@@ -53,7 +53,7 @@ export function LayoutConvidado({ titulo, subtitulo, children }: LayoutProps) {
 
       <footer className="site-rodape">
         <img src="/assets/brand/monograma-dusty.png" alt="" />
-        <p>{casamento.noivos} · 24.04.2027</p>
+        <p>{casamento.noivos} · {dataCurta}</p>
       </footer>
     </div>
   );

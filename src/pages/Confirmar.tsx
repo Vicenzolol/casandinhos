@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { casamento } from '../data/casamento';
+import { casamento, dataCurta } from '../data/casamento';
 import '../styles/Publico.css';
 import '../styles/Site.css';
 
@@ -11,7 +11,7 @@ export function Confirmar() {
         <img src="/assets/brand/monograma-dusty.png" alt="" width={96} />
         <h2>Confirmar presença</h2>
         <p className="site-em-breve">Em breve você poderá confirmar sua presença por aqui.</p>
-        <p>{casamento.noivos} · 24.04.2027</p>
+        <p>{casamento.noivos} · {dataCurta}</p>
         <Link to="/convite" className="pub-btn pub-btn-secundario">Voltar ao convite</Link>
       </main>
     </div>
