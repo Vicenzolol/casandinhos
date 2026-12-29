@@ -6,7 +6,7 @@ interface ModalProps {
   titulo: string;
   onClose: () => void;
   children: ReactNode;
-  largura?: 'pequena' | 'media';
+  largura?: 'pequena' | 'media' | 'grande';
 }
 
 export function Modal({ titulo, onClose, children, largura = 'pequena' }: ModalProps) {

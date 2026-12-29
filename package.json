@@ -10,6 +10,7 @@
     "start": "node dist/server.js",
     "vercel-build": "npx prisma generate && vite build",
     "admin:criar": "tsx prisma/criar-admin.ts",
+    "convites:importar": "tsx prisma/importar-convites.ts",
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.server.json --noEmit"
   },
   "dependencies": {

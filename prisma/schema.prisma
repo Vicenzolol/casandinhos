@@ -12,7 +12,8 @@ datasource db {
 model User {
   id        Int      @id @default(autoincrement())
   nome      String
-  email     String   @unique
+  email     String?  @unique // noivos e acessos antigos
+  login     String?  @unique // convites: nome normalizado (sem acento, minúsculo)
   telefone  String?
   senha     String
   isAdmin   Boolean  @default(false)
@@ -21,8 +22,44 @@ model User {
 
   // Relacionamentos
   reservas Reserva[]
+  convite  Convite?
 
   @@map("users")
+}
+
+// ===== CONVITES E CONFIRMAÇÃO DE PRESENÇA =====
+// Cada convite tem um acesso (User). O nome do convite fica em User.nome.
+
+model Convite {
+  id           Int       @id @default(autoincrement())
+  senha        String // legível de propósito: os noivos reenviam a mensagem quando precisarem
+  grupo        String // de qual lista veio
+  enviadoEm    DateTime?
+  respondidoEm DateTime?
+  createdAt    DateTime  @default(now())
+
+  userId Int  @unique
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  pessoas Pessoa[]
+
+  @@map("convites")
+}
+
+// status: pendente | vai | nao
+model Pessoa {
+  id         Int     @id @default(autoincrement())
+  nome       String
+  titular    Boolean @default(false) // quem recebe o acesso e responde pelos outros
+  pedirIdade Boolean @default(false) // criança: a idade é pedida na confirmação (buffet)
+  idade      Int?
+  status     String  @default("pendente")
+
+  conviteId Int
+  convite   Convite @relation(fields: [conviteId], references: [id], onDelete: Cascade)
+
+  @@index([conviteId])
+  @@map("pessoas")
 }
 
 // Modelo de item do enxoval

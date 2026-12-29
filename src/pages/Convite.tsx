@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { CalendarPlus, ChevronDown, Gift, MapPin, Navigation } from 'lucide-react';
 import {
   casamento, dataEspacada, eventoCasamento, inicioCasamento as inicio, temHorario,
@@ -23,6 +23,7 @@ const horario = temHorario
 
 export function Convite() {
   const busca = encodeURIComponent(eventoCasamento.local);
+  const { search } = useLocation(); // ?nome=... do link do WhatsApp segue para a confirmação
 
   useEffect(() => {
     const anterior = document.title;
@@ -99,7 +100,7 @@ export function Convite() {
         </p>
 
         <div className="convite-acoes">
-          <Link to="/confirmar" className="pub-btn pub-btn-primario convite-btn-destaque">
+          <Link to={`/confirmar${search}`} className="pub-btn pub-btn-primario convite-btn-destaque">
             Confirmar presença
           </Link>
           <div className="convite-acoes-linha">

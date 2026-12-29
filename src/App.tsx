@@ -10,7 +10,7 @@ import { Dashboard } from './components/Dashboard';
 import { ItemList } from './components/ItemList';
 import { ListaCasamento } from './components/ListaCasamento';
 import { ItemForm, DeleteConfirmation } from './components/ItemForm';
-import { Convidados } from './components/Convidados';
+import { Convites } from './components/Convites';
 import { ListaPublica } from './components/ListaPublica';
 import { MeusPresentes } from './components/MeusPresentes';
 import { Carrinho } from './components/Carrinho';
@@ -34,7 +34,7 @@ import './styles/Publico.css';
 import { Database, Eye, Gift, LayoutDashboard, ListChecks, LogOut, PartyPopper, Plus, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
-type AdminView = 'dashboard' | 'list' | 'casamento' | 'convidados' | 'interativos' | 'prisma-test';
+type AdminView = 'dashboard' | 'list' | 'casamento' | 'convites' | 'interativos' | 'prisma-test';
 
 function AdminApp({ onVerListaPublica }: { onVerListaPublica: () => void }) {
   const { user, logout } = useAuth();
@@ -85,7 +85,7 @@ function AdminApp({ onVerListaPublica }: { onVerListaPublica: () => void }) {
           {navBtn('dashboard', 'Dashboard', LayoutDashboard)}
           {navBtn('list', 'Lista de Itens', ListChecks)}
           {navBtn('casamento', 'Reservas', Gift)}
-          {navBtn('convidados', 'Convidados', Users)}
+          {navBtn('convites', 'Convites', Users)}
           {navBtn('interativos', 'Interativos', PartyPopper)}
           {navBtn('prisma-test', 'Teste Prisma', Database)}
           <button className="nav-btn add-btn" onClick={() => setShowForm(true)}>
@@ -107,7 +107,7 @@ function AdminApp({ onVerListaPublica }: { onVerListaPublica: () => void }) {
           <ItemList onEditItem={handleEditItem} onDeleteItem={setDeletingItem} />
         )}
         {currentView === 'casamento' && <ListaCasamento />}
-        {currentView === 'convidados' && <Convidados />}
+        {currentView === 'convites' && <Convites />}
         {currentView === 'interativos' && <AdminInterativos />}
         {currentView === 'prisma-test' && <PrismaTest />}
       </main>

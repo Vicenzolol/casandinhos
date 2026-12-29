@@ -4,7 +4,6 @@ import crypto from 'crypto';
 
 export interface JWTPayload {
   userId: number;
-  email: string;
   isAdmin: boolean;
 }
 
@@ -33,8 +32,8 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
 
 // Gerar JWT token
 export function generateToken(payload: JWTPayload): string {
-  const { userId, email, isAdmin } = payload;
-  return jwt.sign({ userId, email, isAdmin }, getSecret(), {
+  const { userId, isAdmin } = payload;
+  return jwt.sign({ userId, isAdmin }, getSecret(), {
     expiresIn: isAdmin ? EXPIRACAO_ADMIN : EXPIRACAO_CONVIDADO
   });
 }
@@ -56,4 +55,30 @@ export function gerarSenha(tamanho = 8): string {
     senha += alfabeto[crypto.randomInt(alfabeto.length)];
   }
   return senha;
+}
+
+// Senha dos convites: o primeiro nome do acesso embaralhado + 3 números (fulano -> nalufo482).
+// Os números ficam porque só as letras seriam fáceis de adivinhar para quem sabe o nome.
+export function gerarSenhaConvite(login: string): string {
+  const nome = normalizarNome(login).split(' ')[0];
+  const letras = [...nome];
+  // Algumas tentativas para não sair o próprio nome (nomes como "aa" não têm outra ordem)
+  for (let tentativa = 0; tentativa < 10 && letras.join('') === nome; tentativa++) {
+    for (let i = letras.length - 1; i > 0; i--) {
+      const j = crypto.randomInt(i + 1);
+      [letras[i], letras[j]] = [letras[j], letras[i]];
+    }
+  }
+  return `${letras.join('')}${crypto.randomInt(100, 1000)}`;
+}
+
+// "José Fulano", "jose-fulano" e " JOSE  FULANO " viram "jose fulano"
+export function normalizarNome(texto: string): string {
+  return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+// O teclado do celular costuma pôr maiúscula, acento e espaço
+export function normalizarSenhaConvite(texto: string): string {
+  return normalizarNome(texto).replace(/ /g, '');
 }

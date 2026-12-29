@@ -9,10 +9,13 @@ import path from 'path';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { Prisma } from '@prisma/client';
+import type { User } from '@prisma/client';
 import { prisma } from './lib/prisma';
 import { hashPassword, verifyPassword, generateToken, verifyToken, gerarSenha } from './lib/auth';
 import { origemEnvioFotos, origemPublicaFotos } from './lib/armazenamento';
 import { registrarInterativos, ROTA_UPLOAD_FOTO } from './servidor/interativos';
+import { buscarAcessoDeConvite, registrarConvites } from './servidor/convites';
+import { aplicarSeo } from './servidor/seo';
 
 if (!process.env.JWT_SECRET) {
   throw new Error('JWT_SECRET não configurado. Defina a variável de ambiente antes de iniciar o servidor.');
@@ -21,7 +24,6 @@ if (!process.env.JWT_SECRET) {
 interface AuthenticatedRequest extends Request {
   user?: {
     userId: number;
-    email: string;
     isAdmin: boolean;
   };
 }
@@ -98,9 +100,9 @@ app.use((req, res, next) => (req.path === ROTA_UPLOAD_FOTO && req.method === 'PO
 // Os arquivos em /assets têm hash no nome e podem ficar em cache para sempre.
 // Lido do disco a cada requisição (é pequeno); o ETag do res.send é calculado pelo conteúdo,
 // então muda quando o nome do bundle muda.
-function enviarIndex(res: Response) {
+function enviarIndex(req: Request, res: Response) {
   const html = fs.readFileSync(path.join(__dirname, '../dist/index.html'), 'utf-8');
-  res.set('Cache-Control', 'no-store').type('html').send(html);
+  res.set('Cache-Control', 'no-store').type('html').send(aplicarSeo(html, req.path));
 }
 app.use(express.static(path.join(__dirname, '../dist'), {
   index: false,
@@ -136,7 +138,7 @@ const textoOpcional = (max: number) => z.string().trim().max(max).nullish()
 const emailSchema = z.string().trim().toLowerCase().email('Email inválido').max(200);
 
 const loginSchema = z.object({
-  email: emailSchema,
+  login: z.string().trim().min(1, 'Digite o nome do convite').max(200),
   senha: z.string().min(1, 'Senha é obrigatória').max(200)
 });
 
@@ -229,6 +231,7 @@ const usuarioPublico = {
   id: true,
   nome: true,
   email: true,
+  login: true,
   telefone: true,
   isAdmin: true,
   createdAt: true,
@@ -240,12 +243,19 @@ app.post('/api/auth/login', loginLimiter, async (req, res) => {
   const dados = validar(loginSchema, req.body, res);
   if (!dados) return;
 
-  const user = await buscarUsuarioPorEmail(dados.email);
-  if (!user || !(await verifyPassword(dados.senha, user.senha))) {
-    return res.status(401).json({ success: false, error: 'Email ou senha incorretos' });
+  // Convidados entram com o nome do convite; os noivos (e acessos antigos), com email
+  let user: User | null;
+  if (dados.login.includes('@')) {
+    user = await buscarUsuarioPorEmail(dados.login);
+    if (user && !(await verifyPassword(dados.senha, user.senha))) user = null;
+  } else {
+    user = await buscarAcessoDeConvite(dados.login, dados.senha);
+  }
+  if (!user) {
+    return res.status(401).json({ success: false, error: 'Nome ou senha incorretos' });
   }
 
-  const token = generateToken({ userId: user.id, email: user.email, isAdmin: user.isAdmin });
+  const token = generateToken({ userId: user.id, isAdmin: user.isAdmin });
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { senha: _senha, ...userWithoutPassword } = user;
 
@@ -263,7 +273,7 @@ app.get('/api/auth/me', authenticateToken, async (req: AuthenticatedRequest, res
     return res.status(401).json({ success: false, error: 'Usuário não encontrado' });
   }
 
-  const token = generateToken({ userId: user.id, email: user.email, isAdmin: user.isAdmin });
+  const token = generateToken({ userId: user.id, isAdmin: user.isAdmin });
   res.json({ success: true, token, user });
 });
 
@@ -493,11 +503,12 @@ app.delete('/api/items/:id', authenticateToken, requireAdmin, async (req: Authen
   res.json({ success: true, message: 'Item deletado com sucesso' });
 });
 
-// ===== CONVIDADOS (ADMIN) =====
+// ===== ACESSOS ANTIGOS POR EMAIL (ADMIN) =====
+// Os convidados novos entram pelos convites (ver servidor/convites.ts)
 
 app.get('/api/admin/convidados', authenticateToken, requireAdmin, async (_req: AuthenticatedRequest, res: Response) => {
   const convidados = await prisma.user.findMany({
-    where: { isAdmin: false },
+    where: { isAdmin: false, convite: null },
     select: {
       id: true,
       nome: true,
@@ -518,24 +529,6 @@ app.get('/api/admin/convidados', authenticateToken, requireAdmin, async (_req: A
   });
 
   res.json({ success: true, convidados });
-});
-
-// Cria o acesso do convidado. A senha gerada só é devolvida nesta resposta.
-app.post('/api/admin/convidados', authenticateToken, requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
-  const dados = validar(convidadoSchema, req.body, res);
-  if (!dados) return;
-
-  if (await buscarUsuarioPorEmail(dados.email)) {
-    return res.status(409).json({ success: false, error: 'Já existe um convidado com este email' });
-  }
-
-  const senha = gerarSenha();
-  const convidado = await prisma.user.create({
-    data: { ...dados, senha: await hashPassword(senha), isAdmin: false },
-    select: { id: true, nome: true, email: true, telefone: true, createdAt: true }
-  });
-
-  res.status(201).json({ success: true, convidado: { ...convidado, reservas: [] }, senha });
 });
 
 app.put('/api/admin/convidados/:id', authenticateToken, requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
@@ -583,6 +576,10 @@ app.delete('/api/admin/convidados/:id', authenticateToken, requireAdmin, async (
 // ===== PÁGINAS INTERATIVAS (cotas, mural, músicas, quiz e fotos) =====
 
 registrarInterativos(app, { validar, authenticateToken, requireAdmin });
+
+// ===== CONVITES E CONFIRMAÇÃO DE PRESENÇA =====
+
+registrarConvites(app, { validar, parseId, authenticateToken, requireAdmin, escritaLimiter });
 
 // ===== ROTAS DE TESTE =====
 
@@ -691,7 +688,7 @@ app.use((req, res) => {
   if (req.path.startsWith('/api/')) {
     return res.status(404).json({ success: false, error: 'Rota não encontrada' });
   }
-  enviarIndex(res);
+  enviarIndex(req, res);
 });
 
 // Tratamento central de erros (o Express 5 encaminha erros de handlers async para cá)

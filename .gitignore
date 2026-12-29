@@ -41,5 +41,11 @@ build/
 
 .vercel
 
+# Lista de convidados (o repositório é público)
+prisma/convites-lista.txt
+
 # Fotos enviadas em desenvolvimento (sem R2)
 uploads/
+
+# Backups do banco (dados pessoais)
+backups/

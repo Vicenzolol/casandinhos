@@ -134,7 +134,7 @@ export function Carrinho({ onTrocar, onConfirmado }: CarrinhoProps) {
 
       {pedindoLogin && (
         <LoginModal
-          motivo="Para confirmar seus presentes, entre com o email e a senha que os noivos te enviaram. Seu carrinho continua salvo."
+          motivo="Para confirmar seus presentes, entre com o nome e a senha do seu convite. Seu carrinho continua salvo."
           onClose={() => setPedindoLogin(false)}
           onSuccess={() => setConfirmarAposLogin(true)}
         />

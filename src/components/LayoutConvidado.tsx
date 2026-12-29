@@ -10,6 +10,7 @@ import '../styles/Interativos.css';
 
 const LINKS = [
   { to: '/inicio', rotulo: 'Início' },
+  { to: '/confirmar', rotulo: 'Confirmar presença' },
   { to: '/presentes', rotulo: 'Presentes' },
   { to: '/cotas', rotulo: 'Cotas' },
   { to: '/fotos', rotulo: 'Fotos' },

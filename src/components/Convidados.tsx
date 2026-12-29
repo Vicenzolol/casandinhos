@@ -32,13 +32,12 @@ function linkWhatsApp(telefone: string, texto: string) {
   return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
 }
 
+// Acessos criados por email antes dos convites por família
 export function Convidados() {
   const { avisar } = useAviso();
   const [convidados, setConvidados] = useState<Convidado[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [busca, setBusca] = useState('');
-  const [form, setForm] = useState({ nome: '', email: '', telefone: '' });
-  const [salvando, setSalvando] = useState(false);
   const [credenciais, setCredenciais] = useState<Credenciais | null>(null);
   const [mensagem, setMensagem] = useState('');
   const [aberto, setAberto] = useState<number | null>(null);
@@ -54,25 +53,6 @@ export function Convidados() {
   useEffect(() => {
     carregar();
   }, [carregar]);
-
-  const criar = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSalvando(true);
-    const response = await convidadosApi.criar({
-      nome: form.nome,
-      email: form.email,
-      telefone: form.telefone || undefined
-    });
-    setSalvando(false);
-    if (response.success && response.convidado && response.senha) {
-      const novo = response.convidado;
-      setConvidados(atual => [...atual, novo].sort((a, b) => a.nome.localeCompare(b.nome)));
-      mostrarAcesso({ ...novo, senha: response.senha });
-      setForm({ nome: '', email: '', telefone: '' });
-    } else {
-      avisar(response.error || 'Erro ao criar convidado', 'erro');
-    }
-  };
 
   const mostrarAcesso = (dados: Credenciais) => {
     setCredenciais(dados);
@@ -117,35 +97,17 @@ export function Convidados() {
       : convidados;
   }, [convidados, busca]);
 
+  // Quase sempre vazio: os convidados novos entram pelos convites
+  if (carregando || convidados.length === 0) return null;
+
   const totalPresentes = convidados.reduce((soma, c) => soma + c.reservas.length, 0);
 
   return (
     <div className="conv">
       <div className="conv-header">
-        <h2><Users size={22} aria-hidden="true" /> Convidados</h2>
-        <p>{convidados.length} convidados · {totalPresentes} presentes confirmados</p>
+        <h2><Users size={22} aria-hidden="true" /> Acessos antigos por email</h2>
+        <p>{convidados.length} acessos · {totalPresentes} presentes confirmados</p>
       </div>
-
-      <form className="conv-form" onSubmit={criar}>
-        <h3>Criar acesso</h3>
-        <div className="conv-form-campos">
-          <label>
-            Nome
-            <input value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} required maxLength={120} />
-          </label>
-          <label>
-            Email
-            <input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} required />
-          </label>
-          <label>
-            WhatsApp (opcional)
-            <input type="tel" value={form.telefone} placeholder="(11) 99999-9999" onChange={e => setForm({ ...form, telefone: e.target.value })} />
-          </label>
-        </div>
-        <button type="submit" className="pub-btn pub-btn-primario" disabled={salvando}>
-          {salvando ? 'Criando...' : 'Criar e gerar senha'}
-        </button>
-      </form>
 
       <input
         type="search"
@@ -156,8 +118,7 @@ export function Convidados() {
         onChange={e => setBusca(e.target.value)}
       />
 
-      {carregando && <p className="pub-vazio">Carregando...</p>}
-      {!carregando && filtrados.length === 0 && <p className="pub-vazio">Nenhum convidado.</p>}
+      {filtrados.length === 0 && <p className="pub-vazio">Nenhum convidado.</p>}
 
       <ul className="conv-lista">
         {filtrados.map(c => (

@@ -7,7 +7,9 @@ export const casamento = {
   // Data oficial (AAAA-MM-DD) e horário de Brasília (HH:MM).
   // Horário vazio aparece como "Horário a confirmar" e o calendário salva o dia inteiro.
   data: '2027-02-27',
-  horario: '',
+  horario: '16:30',
+  // Prazo para confirmar presença (AAAA-MM-DD). Vazio = não aparece no convite nem na mensagem.
+  confirmarAte: '2027-01-18',
   // Duração estimada da festa, só para o convite de calendário.
   duracaoHoras: 8,
 
@@ -41,6 +43,8 @@ export const fimCasamento = new Date(
 const [ano, mes, dia] = casamento.data.split('-');
 export const dataCurta = `${dia}.${mes}.${ano}`;         // 27.02.2027
 export const dataEspacada = `${dia} · ${mes} · ${ano}`;  // 27 · 02 · 2027
+
+export const prazoConfirmacao = casamento.confirmarAte.split('-').reverse().slice(0, 2).join('/'); // 31/01
 
 export function buscaDoLocal() {
   const { nome, cidade, endereco } = casamento.local;

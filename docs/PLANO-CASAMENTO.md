@@ -227,3 +227,12 @@ linha visível (gerar a arte com IA ou espelhar/continuar a ilustração existen
   a cor preferida em cada item.
 - **Opção de dar dinheiro via Pix** no enxoval (ver seção 3, cotas e Pix).
 - **Mudar a frase do presente** para algo leve, no tom de: "Não precisa, mas se você quiser…".
+
+### 9.4 Convites e confirmação de presença (feito em 29/12/2026)
+- Convite por família: **nome + senha simples**, sem email. Uma pessoa responde por todos em `/confirmar`.
+- Painel → **Convites**: tabelas por convite e por pessoa, totais, crianças (idade para o buffet),
+  edição da família e mensagem pronta para o WhatsApp.
+- A lista de nomes fica em `prisma/convites-lista.txt`, **fora do git** (repositório público). Para
+  carregar: `npm run convites:importar` (pode repetir: não altera convites que já existem).
+- Ordem para publicar: migration em produção, importação da lista e só depois o deploy.
+- A senha do convite fica legível no banco de propósito, para os noivos poderem reenviar a mensagem.

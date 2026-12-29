@@ -90,7 +90,7 @@ export const presentesApi = {
   }
 };
 
-// Gestão de convidados (admin)
+// Acessos antigos por email (admin)
 export interface ConvidadoPayload {
   nome: string;
   email: string;
@@ -100,13 +100,6 @@ export interface ConvidadoPayload {
 export const convidadosApi = {
   listar() {
     return apiRequest<{ convidados: Convidado[] }>('/admin/convidados');
-  },
-
-  criar(dados: ConvidadoPayload) {
-    return apiRequest<{ convidado: Convidado; senha: string }>('/admin/convidados', {
-      method: 'POST',
-      body: JSON.stringify(dados),
-    });
   },
 
   editar(id: number, dados: ConvidadoPayload) {

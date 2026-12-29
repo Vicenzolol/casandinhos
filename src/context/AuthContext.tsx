@@ -31,8 +31,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener(SESSAO_EXPIRADA, onExpirada);
   }, []);
 
-  const login = async (email: string, senha: string) => {
-    const response = await authApi.login({ email, senha });
+  const login = async (login: string, senha: string) => {
+    const response = await authApi.login({ login, senha });
     if (response.success && response.user) {
       setUser(response.user);
       return { success: true, user: response.user };

@@ -5,7 +5,8 @@ const TOKEN_KEY = 'authToken';
 export interface User {
   id: number;
   nome: string;
-  email: string;
+  email: string | null;
+  login: string | null;
   telefone?: string | null;
   isAdmin: boolean;
   createdAt: string;
@@ -13,7 +14,7 @@ export interface User {
 }
 
 export interface LoginData {
-  email: string;
+  login: string; // nome do convite (ou email, no caso dos noivos)
   senha: string;
 }
 
