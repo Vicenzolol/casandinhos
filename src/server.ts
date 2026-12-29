@@ -78,8 +78,9 @@ app.set('trust proxy', 1);
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
-      // Mapa do local (Google Maps incorporado) no site principal
-      frameSrc: ["'self'", 'https://www.google.com', 'https://maps.google.com'],
+      // Mapa do local (Google Maps) no site principal e música de fundo (YouTube)
+      frameSrc: ["'self'", 'https://www.google.com', 'https://maps.google.com', 'https://www.youtube.com'],
+      scriptSrc: ["'self'", 'https://www.youtube.com'],
       // Fotos dos convidados: prévia local (blob:), QR Code do Pix (data:) e o bucket do R2
       imgSrc: ["'self'", 'data:', 'blob:', ...(origemPublicaFotos ? [origemPublicaFotos] : [])],
       // Envio direto das fotos para o R2 (links assinados)

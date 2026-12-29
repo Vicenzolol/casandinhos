@@ -1,4 +1,4 @@
-// Cliente das páginas interativas (cotas, mural, músicas, quiz e fotos) e das telas do painel
+// Cliente das páginas interativas (cotas, mural, quiz e fotos) e das telas do painel
 import { apiRequest } from './api';
 
 export interface Cota {
@@ -34,18 +34,6 @@ export interface Recado {
   mensagem: string;
   createdAt: string;
   status?: 'pendente' | 'aprovado' | 'recusado';
-}
-
-export interface Musica {
-  id: string;
-  titulo: string;
-  artista: string;
-  nome: string;
-  tocada: boolean;
-  votos: number;
-  voteiNela: boolean;
-  minha: boolean;
-  createdAt: string;
 }
 
 export interface PerguntaQuiz {
@@ -113,18 +101,6 @@ export const muralApi = {
   status: (id: string, status: NonNullable<Recado['status']>) =>
     apiRequest(`/admin/recados/${id}`, { method: 'PATCH', body: json({ status }) }),
   remover: (id: string) => apiRequest(`/admin/recados/${id}`, { method: 'DELETE' }),
-};
-
-export const musicasApi = {
-  listar: (autorId?: string) =>
-    apiRequest<{ musicas: Musica[]; maxPorPessoa: number }>(`/musicas${autorId ? `?autorId=${encodeURIComponent(autorId)}` : ''}`),
-  sugerir: (dados: { nome: string; autorId: string; titulo: string; artista: string }) =>
-    apiRequest('/musicas', { method: 'POST', body: json(dados) }),
-  votar: (id: string, autorId: string) => apiRequest(`/musicas/${id}/voto`, { method: 'POST', body: json({ autorId }) }),
-  desvotar: (id: string, autorId: string) => apiRequest(`/musicas/${id}/voto`, { method: 'DELETE', body: json({ autorId }) }),
-
-  marcarTocada: (id: string, tocada: boolean) => apiRequest(`/admin/musicas/${id}`, { method: 'PATCH', body: json({ tocada }) }),
-  remover: (id: string) => apiRequest(`/admin/musicas/${id}`, { method: 'DELETE' }),
 };
 
 export const quizApi = {

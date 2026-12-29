@@ -1,32 +1,30 @@
-// Painel dos noivos para as páginas interativas: cotas, mural, fotos, músicas e quiz
+// Painel dos noivos para as páginas interativas: cotas, mural, fotos e quiz
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Check, Eye, EyeOff, HandCoins, HelpCircle, Image, MessageSquareHeart, Music, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Check, Eye, EyeOff, HandCoins, HelpCircle, Image, MessageSquareHeart, Pencil, Plus, Trash2, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useAviso } from '../hooks/useAviso';
 import { formatarReais } from '../lib/pix';
 import { formatarTempo } from '../lib/formatar';
 import {
-  cotasApi, fotosApi, muralApi, musicasApi, quizApi,
-  type CotaAdmin, type CotaPayload, type Foto, type Musica, type PerguntaQuizAdmin, type PosicaoQuiz, type Recado,
+  cotasApi, fotosApi, muralApi, quizApi,
+  type CotaAdmin, type CotaPayload, type Foto, type PerguntaQuizAdmin, type PosicaoQuiz, type Recado,
 } from '../lib/interativosApi';
 import '../styles/Publico.css';
 import '../styles/Interativos.css';
 
-type Aba = 'cotas' | 'mural' | 'fotos' | 'musicas' | 'quiz';
+type Aba = 'cotas' | 'mural' | 'fotos' | 'quiz';
 
 const ABAS: { id: Aba; rotulo: string; icone: LucideIcon; pagina: string }[] = [
   { id: 'cotas', rotulo: 'Cotas', icone: HandCoins, pagina: '/cotas' },
   { id: 'mural', rotulo: 'Mural', icone: MessageSquareHeart, pagina: '/mural' },
   { id: 'fotos', rotulo: 'Fotos', icone: Image, pagina: '/fotos' },
-  { id: 'musicas', rotulo: 'Músicas', icone: Music, pagina: '/musicas' },
   { id: 'quiz', rotulo: 'Quiz', icone: HelpCircle, pagina: '/quiz' },
 ];
 
 const TELOES: Partial<Record<Aba, string>> = {
   mural: '/mural/telao',
   fotos: '/fotos/telao',
-  musicas: '/musicas/dj',
   quiz: '/quiz/telao',
 };
 
@@ -58,7 +56,6 @@ export function AdminInterativos() {
       {aba === 'cotas' && <AbaCotas />}
       {aba === 'mural' && <AbaMural />}
       {aba === 'fotos' && <AbaFotos />}
-      {aba === 'musicas' && <AbaMusicas />}
       {aba === 'quiz' && <AbaQuiz />}
     </div>
   );
@@ -316,38 +313,6 @@ function AbaFotos() {
         </div>
       )}
     </>
-  );
-}
-
-// ===================== MÚSICAS =====================
-
-const listarMusicas = () => musicasApi.listar();
-
-function AbaMusicas() {
-  const [dados, recarregar] = useLista(listarMusicas);
-  const executar = useAcao(recarregar);
-
-  if (!dados?.musicas) return <p>Carregando…</p>;
-
-  return dados.musicas.length === 0 ? <p>Nenhuma música sugerida ainda.</p> : (
-    <ul className="int-admin-lista">
-      {dados.musicas.map((m: Musica) => (
-        <li key={m.id}>
-          <div>
-            <strong>{m.titulo}</strong> · {m.artista} {m.tocada && <span className="int-status confirmada">tocada</span>}
-            <br /><small>{m.votos} voto(s) · sugerida por {m.nome}</small>
-          </div>
-          <div className="int-admin-acoes">
-            <button type="button" className="pub-btn pub-btn-secundario" onClick={() => executar(musicasApi.marcarTocada(m.id, !m.tocada))}>
-              <Check size={14} aria-hidden="true" /> {m.tocada ? 'Desmarcar' : 'Tocada'}
-            </button>
-            <button type="button" className="pub-btn pub-btn-perigo-leve" onClick={() => window.confirm(`Excluir "${m.titulo}"?`) && executar(musicasApi.remover(m.id))} aria-label="Excluir música">
-              <Trash2 size={14} aria-hidden="true" />
-            </button>
-          </div>
-        </li>
-      ))}
-    </ul>
   );
 }
 

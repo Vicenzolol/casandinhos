@@ -4,20 +4,6 @@
 
 .site .pub-marca { text-decoration: none; }
 
-.site .pub-nav a {
-  padding: 0.45rem 0.7rem;
-  border-radius: 999px;
-  font: 500 0.875rem/1 var(--fonte-texto);
-  color: var(--pub-texto-suave);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.site .pub-nav a:hover { color: var(--pub-azul); background: var(--pub-azul-claro); }
-.site .pub-nav a:focus-visible {
-  outline: 3px solid rgba(79, 106, 131, 0.35);
-  outline-offset: 2px;
-}
-
 .site a.pub-btn { text-decoration: none; }
 
 .site-hero { padding-bottom: 2.5rem; }

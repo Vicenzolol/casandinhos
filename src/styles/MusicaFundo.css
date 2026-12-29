@@ -1,0 +1,48 @@
+/* Música ambiente. O player não pode ter display: none (o YouTube não toca) */
+.musica-player {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  z-index: -1;
+  width: 200px;
+  height: 200px;
+  opacity: 0;
+  pointer-events: none;
+}
+.musica-player iframe { width: 100%; height: 100%; border: 0; }
+
+/* Canto esquerdo: o direito é do carrinho de presentes */
+.musica-botao {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--pub-borda);
+  border-radius: 999px;
+  background: var(--pub-superficie);
+  color: var(--pub-azul);
+  box-shadow: var(--pub-sombra);
+  cursor: pointer;
+}
+/* Sem tocar, mostra o texto para a pessoa achar o botão */
+.musica-botao.parada {
+  width: auto;
+  padding: 0 1rem 0 0.8rem;
+  font: 500 0.9rem/1 var(--fonte-texto);
+}
+/* No celular, a capa do convite tem o "Abrir convite" embaixo: sobe para não cobrir */
+@media (max-width: 640px) {
+  .convite ~ .musica-botao.parada { bottom: 6.5rem; }
+}
+.musica-botao:hover { background: var(--pub-azul-claro); }
+.musica-botao:focus-visible {
+  outline: 3px solid rgba(79, 106, 131, 0.35);
+  outline-offset: 2px;
+}

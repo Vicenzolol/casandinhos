@@ -23,7 +23,6 @@
   color: var(--azul-noite);
 }
 
-.int .pub-nav a.ativo { background: var(--pub-azul-claro); color: var(--pub-azul); }
 
 .int-carregando {
   text-align: center;
@@ -656,8 +655,6 @@
 }
 
 /* Menu com muitos itens rola de lado no celular, sem barra visível */
-.int .pub-nav { scrollbar-width: none; }
-.int .pub-nav::-webkit-scrollbar { display: none; }
 
 .int-botoes-foto {
   display: grid;

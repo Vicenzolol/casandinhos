@@ -2,22 +2,12 @@
 import { useState } from 'react';
 import { useTituloDaAba } from '../hooks/usePaginaInterativa';
 import type { FormEvent, ReactNode } from 'react';
-import { Link, NavLink } from 'react-router';
+import { Link } from 'react-router';
 import { casamento, dataCurta } from '../data/casamento';
+import { MenuConvidado } from './MenuConvidado';
 import '../styles/Publico.css';
 import '../styles/Site.css';
 import '../styles/Interativos.css';
-
-const LINKS = [
-  { to: '/inicio', rotulo: 'Início' },
-  { to: '/confirmar', rotulo: 'Confirmar presença' },
-  { to: '/presentes', rotulo: 'Presentes' },
-  { to: '/cotas', rotulo: 'Cotas' },
-  { to: '/fotos', rotulo: 'Fotos' },
-  { to: '/mural', rotulo: 'Mural' },
-  { to: '/musicas', rotulo: 'Músicas' },
-  { to: '/quiz', rotulo: 'Quiz' },
-];
 
 interface LayoutProps {
   titulo: string;
@@ -35,13 +25,7 @@ export function LayoutConvidado({ titulo, subtitulo, children }: LayoutProps) {
           <img src="/assets/brand/monograma-dusty.png" alt="" />
           <span>V &amp; F</span>
         </Link>
-        <nav className="pub-nav" aria-label="Principal">
-          {LINKS.map(l => (
-            <NavLink key={l.to} to={l.to} end className={({ isActive }) => (isActive ? 'ativo' : '')}>
-              {l.rotulo}
-            </NavLink>
-          ))}
-        </nav>
+        <MenuConvidado />
       </header>
 
       <main className="int-main">

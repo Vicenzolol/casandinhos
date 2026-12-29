@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Route, Routes } from 'react-router';
+import { Navigate, Route, Routes } from 'react-router';
 import { AuthProvider } from './context/AuthContext';
 import { AvisoProvider } from './context/AvisoContext';
 import { EnxovalProvider } from './context/EnxovalContextAPI';
@@ -24,10 +24,11 @@ import { Confirmar } from './pages/Confirmar';
 // com "export" servidos pelo Express, e chunks com import()/export quebram no navegador.
 import { Cotas } from './pages/Cotas';
 import { Mural, MuralTelao } from './pages/Mural';
-import { Musicas, MusicasDj } from './pages/Musicas';
 import { Quiz, QuizTelao } from './pages/Quiz';
 import { Fotos, FotosTelao } from './pages/Fotos';
 import { AdminInterativos } from './components/AdminInterativos';
+import { MusicaFundo } from './components/MusicaFundo';
+import { MenuConvidado } from './components/MenuConvidado';
 import type { EnxovalItem } from './types';
 import './App.css';
 import './styles/Publico.css';
@@ -152,16 +153,13 @@ function PublicoApp({ onPainel }: { onPainel?: () => void }) {
           <span>V &amp; F</span>
         </button>
 
-        <nav className="pub-nav" aria-label="Principal">
-          <button type="button" className={view === 'lista' ? 'ativo' : ''} onClick={() => irParaLista()}>
-            Presentes
-          </button>
+        <MenuConvidado onPresentes={() => irParaLista()} presentesAtivo={view === 'lista' || !user}>
           {user && (
             <button type="button" className={view === 'meus' ? 'ativo' : ''} onClick={() => setView('meus')}>
               Meus presentes
             </button>
           )}
-        </nav>
+        </MenuConvidado>
 
         <div className="pub-conta">
           {onPainel && <button type="button" className="pub-btn pub-btn-secundario" onClick={onPainel}>Painel</button>}
@@ -236,13 +234,14 @@ function App() {
           <Route path="/fotos/telao" element={<FotosTelao />} />
           <Route path="/mural" element={<Mural />} />
           <Route path="/mural/telao" element={<MuralTelao />} />
-          <Route path="/musicas" element={<Musicas />} />
-          <Route path="/musicas/dj" element={<MusicasDj />} />
+          {/* Pedidos de música: desistimos da página; links antigos caem no início */}
+          <Route path="/musicas/*" element={<Navigate to="/inicio" replace />} />
           <Route path="/quiz" element={<Quiz />} />
           <Route path="/quiz/telao" element={<QuizTelao />} />
           <Route path="/diagnostico" element={<DiagnosticoProd />} />
           <Route path="*" element={<AppWithAuth />} />
         </Routes>
+        <MusicaFundo />
       </AuthProvider>
     </AvisoProvider>
   );

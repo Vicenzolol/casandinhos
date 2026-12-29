@@ -49,3 +49,5 @@ uploads/
 
 # Backups do banco (dados pessoais)
 backups/
+prisma/quiz-lista.txt
+.env.producao

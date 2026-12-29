@@ -13,7 +13,17 @@ export const casamento = {
   // Duração estimada da festa, só para o convite de calendário.
   duracaoHoras: 8,
 
-  historia: '',
+  // Um parágrafo por linha
+  historia: [
+    'Tudo começou com uma conversa, em 28 de agosto de 2023. Uma mensagem puxou a outra, e desde então não passamos um único dia sem nos falar.',
+    'Em 9 de dezembro de 2023, a conversa virou namoro. E o dia já veio completo: foi quando Vicenzo conheceu os sogros.',
+    'Em 13 de fevereiro de 2024, foi a vez de Flaviana conhecer os sogros. Nossos pais também se encontraram pela primeira vez nesse dia, em Muqui, e as duas famílias começaram a virar uma só.',
+    'Em 20 de outubro de 2026, dissemos sim ao pedido mais importante da nossa vida e ficamos noivos. Desde então, contamos os dias, ansiosos pela vida a dois.',
+    'Se naquele dia em Muqui duas famílias começaram a virar uma só, no dia 27 de fevereiro de 2027 vamos começar a nossa. E queremos você ao nosso lado quando esse capítulo começar.',
+  ].join('\n\n'),
+
+  // Música ambiente do site (vídeo do YouTube). Volume de 0 a 100.
+  musica: { youtubeId: 'J-BsbKzwEec', volume: 10 },
 
   // Cores preferidas para a casa, mostradas num aviso no topo da lista de presentes.
   // Cada item também pode ter a sua própria cor (campo "Cor preferida" no admin).
@@ -39,6 +49,10 @@ export const inicioCasamento = new Date(`${casamento.data}T${temHorario ? casame
 export const fimCasamento = new Date(
   inicioCasamento.getTime() + (temHorario ? casamento.duracaoHoras : 24) * 3600_000,
 );
+
+// As fotos dos convidados abrem no começo do dia do casamento (meia-noite em Brasília) e continuam abertas depois.
+export const aberturaFotos = new Date(`${casamento.data}T00:00:00-03:00`);
+export const fotosLiberadas = () => Date.now() >= aberturaFotos.getTime();
 
 const [ano, mes, dia] = casamento.data.split('-');
 export const dataCurta = `${dia}.${mes}.${ano}`;         // 27.02.2027

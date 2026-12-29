@@ -11,6 +11,7 @@
     "vercel-build": "npx prisma generate && vite build",
     "admin:criar": "tsx prisma/criar-admin.ts",
     "convites:importar": "tsx prisma/importar-convites.ts",
+    "quiz:importar": "tsx prisma/importar-quiz.ts",
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.server.json --noEmit"
   },
   "dependencies": {

@@ -28,7 +28,6 @@ Organização sugerida das rotas (o app ainda não tem rotas: será preciso adic
 /confirmar        Confirmação de presença (RSVP)
 /programacao      Cronograma do dia
 /mural            Recados e votos
-/musicas          Pedidos de música
 /quiz             Quiz sobre o casal + ranking
 /fotos            Álbum colaborativo (hub de fotos)
 /padrinhos        Área restrita para padrinhos e madrinhas
@@ -116,7 +115,7 @@ Modelo sugerido:
 - **Modo telão:** slideshow dos recados durante a festa.
 - Depois do casamento, exportar tudo como lembrança (PDF).
 
-### 5.3 Pedidos de música
+### 5.3 Pedidos de música (cancelado em 29/12/2026: não vamos implementar)
 - Cada convidado sugere até 3 músicas; os outros votam.
 - Página para o DJ com o ranking. Montar a playlist no Spotify é manual (copiar a lista).
 

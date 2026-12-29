@@ -5,6 +5,7 @@ import {
   casamento, buscaDoLocal, dataCurta, eventoCasamento as evento,
   inicioCasamento as inicio, fimCasamento as fim, temHorario,
 } from '../data/casamento';
+import { MenuConvidado } from '../components/MenuConvidado';
 import { baixarIcs, linkGoogleAgenda } from '../lib/calendario';
 import '../styles/Publico.css';
 import '../styles/Site.css';
@@ -77,11 +78,7 @@ export function SitePrincipal() {
           <img src="/assets/brand/monograma-dusty.png" alt="" />
           <span>V &amp; F</span>
         </Link>
-        <nav className="pub-nav" aria-label="Principal">
-          <a href="#historia">Nossa história</a>
-          <a href="#local">Local</a>
-          <Link to="/presentes">Presentes</Link>
-        </nav>
+        <MenuConvidado />
       </header>
 
       <main>

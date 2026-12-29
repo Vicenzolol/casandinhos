@@ -7,7 +7,7 @@ import { useConvidado } from '../lib/convidado';
 import { fotosApi, type Foto } from '../lib/interativosApi';
 import { prepararFoto } from '../lib/prepararFoto';
 import { useAviso } from '../hooks/useAviso';
-import { casamento } from '../data/casamento';
+import { aberturaFotos, casamento, dataCurta, fotosLiberadas } from '../data/casamento';
 
 interface Envio {
   id: number;
@@ -19,7 +19,28 @@ interface Envio {
 
 let proximoEnvio = 1;
 
+// Antes do dia do casamento a página só avisa quando abre (o servidor também recusa envios)
 export function Fotos() {
+  const [liberadas, setLiberadas] = useState(fotosLiberadas);
+
+  useEffect(() => {
+    if (liberadas) return;
+    const id = window.setInterval(() => setLiberadas(fotosLiberadas()), 15_000);
+    return () => window.clearInterval(id);
+  }, [liberadas]);
+
+  if (liberadas) return <FotosAbertas />;
+
+  return (
+    <LayoutConvidado titulo="Fotos da festa" subtitulo="No dia do casamento, você manda por aqui as fotos que tirar.">
+      <p className="pub-vazio">
+        <Camera size={20} aria-hidden="true" /> As fotos abrem no dia <time dateTime={aberturaFotos.toISOString()}>{dataCurta}</time>.
+      </p>
+    </LayoutConvidado>
+  );
+}
+
+function FotosAbertas() {
   const { avisar } = useAviso();
   const { nome, autorId, salvarNome } = useConvidado();
   const [fotos, setFotos] = useState<Foto[] | null>(null);

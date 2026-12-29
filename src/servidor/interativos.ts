@@ -7,6 +7,7 @@ import crypto from 'crypto';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
+import { dataCurta, fotosLiberadas } from '../data/casamento';
 import {
   armazenamentoDisponivel, envioDireto, linkDeEnvio, PASTA_LOCAL, removerArquivo, salvarArquivo, tamanhoDoArquivo, urlPublica
 } from '../lib/armazenamento';
@@ -488,6 +489,12 @@ export function registrarInterativos(app: Express, { validar, authenticateToken,
 
   // ===================== FOTOS =====================
 
+  // Envios só a partir do dia do casamento
+  const soNoDia: RequestHandler = (_req, res, next) => {
+    if (fotosLiberadas()) return next();
+    res.status(403).json({ success: false, error: `O envio de fotos abre no dia ${dataCurta}` });
+  };
+
   const camposFoto = {
     id: true, nome: true, url: true, miniaturaUrl: true, largura: true, altura: true, createdAt: true
   } as const;
@@ -535,7 +542,7 @@ export function registrarInterativos(app: Express, { validar, authenticateToken,
 
   // 1º passo: o navegador informa os tamanhos e recebe os links assinados do R2.
   // Sem R2 responde { direto: false } e o envio vai pela rota POST /api/fotos.
-  app.post('/api/fotos/envio', uploadLimiter, async (req, res) => {
+  app.post('/api/fotos/envio', soNoDia, uploadLimiter, async (req, res) => {
     if (!armazenamentoDisponivel) {
       return res.status(503).json({ success: false, error: 'O envio de fotos ainda não foi configurado' });
     }
@@ -554,7 +561,7 @@ export function registrarInterativos(app: Express, { validar, authenticateToken,
   });
 
   // 2º passo: depois de enviar os 3 arquivos ao R2, o navegador pede para registrar a foto
-  app.post('/api/fotos/confirmar', uploadLimiter, async (req, res) => {
+  app.post('/api/fotos/confirmar', soNoDia, uploadLimiter, async (req, res) => {
     const dados = validar(confirmarEnvioSchema, req.body, res);
     if (!dados) return;
     const chaves = chavesDaFoto(dados.base);
@@ -574,7 +581,7 @@ export function registrarInterativos(app: Express, { validar, authenticateToken,
 
   // Envio pelo servidor (desenvolvimento sem R2). Corpo: foto + tela + miniatura, nessa ordem;
   // X-Foto-Tela e X-Foto-Miniatura dizem o tamanho das duas últimas partes.
-  app.post(ROTA_UPLOAD_FOTO, uploadLimiter, express.raw({ type: 'image/jpeg', limit: LIMITE_ENVIO_SERVIDOR }), async (req, res) => {
+  app.post(ROTA_UPLOAD_FOTO, soNoDia, uploadLimiter, express.raw({ type: 'image/jpeg', limit: LIMITE_ENVIO_SERVIDOR }), async (req, res) => {
     if (!armazenamentoDisponivel) {
       return res.status(503).json({ success: false, error: 'O envio de fotos ainda não foi configurado' });
     }

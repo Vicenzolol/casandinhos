@@ -58,13 +58,19 @@
   display: block;
 }
 
+/* A altura mínima é a do botão "Entrar": o topo não muda de tamanho entre as páginas */
 .pub-nav {
   display: flex;
+  align-items: center;
+  min-height: 40px;
   gap: 0.25rem;
   flex: 1;
   overflow-x: auto;
+  scrollbar-width: none;
 }
+.pub-nav::-webkit-scrollbar { display: none; }
 
+.pub-nav a,
 .pub-nav button {
   background: none;
   border: 0;
@@ -72,10 +78,13 @@
   border-radius: 999px;
   font: 500 0.875rem/1 var(--fonte-texto);
   color: var(--pub-texto-suave);
+  text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
 }
+.pub-nav a:hover { color: var(--pub-azul); background: var(--pub-azul-claro); }
 
+.pub-nav a.ativo,
 .pub-nav button.ativo {
   background: var(--pub-azul-claro);
   color: var(--pub-azul);
@@ -122,6 +131,7 @@
 
 .pub-btn:focus-visible,
 .pub-chip:focus-visible,
+.pub-nav a:focus-visible,
 .pub-nav button:focus-visible {
   outline: 3px solid rgba(79, 106, 131, 0.35);
   outline-offset: 2px;
