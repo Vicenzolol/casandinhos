@@ -7,7 +7,9 @@ export const casamento = {
   // Data oficial (AAAA-MM-DD) e horário de Brasília (HH:MM).
   // Horário vazio aparece como "Horário a confirmar" e o calendário salva o dia inteiro.
   data: '2027-02-27',
-  horario: '16:30',
+  horario: '16:00',
+  // Aviso logo abaixo do horário, no convite e na página inicial. Vazio = não aparece.
+  avisoHorario: 'A entrada do buffet já começa a ser servida nesse horário.',
   // Prazo para confirmar presença (AAAA-MM-DD). Vazio = não aparece no convite nem na mensagem.
   confirmarAte: '2027-01-18',
   // Duração estimada da festa, só para o convite de calendário.

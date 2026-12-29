@@ -281,6 +281,11 @@
   max-width: 420px;
 }
 
+.convite-aviso-horario {
+  margin: 0 auto 1.75rem;
+  max-width: 420px;
+  color: var(--tinta-suave);
+}
 .convite-quando-lado {
   padding: 0.55rem 0;
   border-top: 1px solid var(--azul-delicado);

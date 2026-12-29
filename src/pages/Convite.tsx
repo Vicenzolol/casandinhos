@@ -89,6 +89,9 @@ export function Convite() {
           </span>
           <span className="convite-quando-lado">{horario}</span>
         </div>
+        {temHorario && casamento.avisoHorario && (
+          <p className="convite-aviso-horario">{casamento.avisoHorario}</p>
+        )}
 
         <p className="convite-onde">
           <MapPin size={16} aria-hidden="true" />

@@ -90,6 +90,7 @@ export function SitePrincipal() {
           <p className="pub-hero-sobre">Vamos nos casar</p>
           <p className="site-data">{dataPorExtenso}</p>
           <p className="site-hora"><Clock size={16} aria-hidden="true" /> {horario} · {casamento.local.nome}, {casamento.local.cidade}</p>
+          {temHorario && casamento.avisoHorario && <p>{casamento.avisoHorario}</p>}
 
           <Contagem />
 
